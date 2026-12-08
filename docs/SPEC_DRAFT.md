@@ -199,7 +199,7 @@ way-for-fun/                         meta repo（github.com/beethoreven/way-for-
   - `js/keepalive.js`：照 keep-alive skill，頁面顯示時每 10 分鐘打一次 `/health`。
 - **CSP**：
   ```
-  default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:;
+  default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:;
   connect-src 'self' https://router-backend-3hl2.onrender.com; frame-src https://www.google.com;
   object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
   ```
