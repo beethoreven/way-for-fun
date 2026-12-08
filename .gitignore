@@ -1,0 +1,14 @@
+# macOS Finder 的視窗狀態，跟專案無關。每次用 Finder 開這個資料夾就會變，
+# 沒擋的話會一直搭別的 commit 順風車進版控。
+.DS_Store
+
+# 設計稿。留在本機當參考就好，以實際做出來的介面為準。
+design/
+
+# 跨 session 溝通用的臨時文件（報告、提案、討論稿）。
+scratch/
+
+# Claude Code 的本機檔案，不進版控。
+CLAUDE.md
+CLAUDE.local.md
+.claude/

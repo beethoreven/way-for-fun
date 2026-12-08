@@ -1,0 +1,6 @@
+[submodule "way-for-fun-web"]
+	path = way-for-fun-web
+	url = https://github.com/beethoreven/way-for-fun-web.git
+[submodule "router-backend"]
+	path = router-backend
+	url = https://github.com/beethoreven/router-backend.git
