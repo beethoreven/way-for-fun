@@ -41,7 +41,7 @@
 - **存行程只存「怎麼排」，不存時間表。** Google 條款不允許儲存路線時間、Google 的地點名稱和營業時間，所以打開存下來的行程時，用同樣的順序和交通方式重新計算一次。
 - **地圖用 Maps Embed API。** 免費、不限次數，CSP 只要加一條 frame-src。不用 Maps JavaScript API，因為它需要 nonce 或 `unsafe-inline`、`unsafe-eval`，跟現有的 CSP 衝突。
 - **年齡範圍是 0 個月到 6 歲 11 個月**，也就是年齡規則有研究依據的範圍。超出時顯示「超出範圍」。
-- **網址是 `https://way-for-fun.<帳號子網域>.workers.dev`**，Cloudflare Worker 取名 `way-for-fun`。
+- **網址是 `https://way-for-fun.github.io/way-for-fun-web/`**：前端放在 GitHub organization `way-for-fun` 底下，用 GitHub Pages 發布。放在組織底下才有自己的來源，localStorage 不和個人帳號的其他 Pages 網站共用。GitHub Pages 不能設回應標頭，CSP 改寫在 `<meta>`，`frame-ancestors` 改用程式偵測被嵌入。
 
 ### 0.3 使用者第二輪的回答（2026-12-08）
 
@@ -177,13 +177,13 @@ way-for-fun/                         meta repo（github.com/beethoreven/way-for-
   docs/SPEC_DRAFT.md                 這份規格
   .gitignore                         .DS_Store／design/／scratch/／CLAUDE.md、CLAUDE.local.md、.claude/
   .gitmodules                        用 https 網址
-  way-for-fun-web/                   submodule → beethoreven/way-for-fun-web
+  way-for-fun-web/                   submodule → way-for-fun/way-for-fun-web
   router-backend/                    submodule → beethoreven/router-backend（apps/way_for_fun）
 ```
 
 ### 2.2 前端 `way-for-fun-web`
 
-- **原則**：純靜態，沒有 build step，用原生 ES module。部署成 Cloudflare Workers 的靜態資產（`wrangler.jsonc` 不寫 `main`）。CSP 寫在 `_headers`。測試用 `node --test`，沒有 package.json。`.nvmrc` 是 Node 26（目前最新的 LTS）。
+- **原則**：純靜態，沒有 build step，用原生 ES module。用 GitHub Pages 發布（push 到 main 就發布）。CSP 寫在 `index.html` 的 `<meta>`，檔案路徑一律相對路徑。測試用 `node --test`，沒有 package.json。`.nvmrc` 是 Node 26（目前最新的 LTS）。
 - **從 boo-king-king-web 保留的寫法**：
   - `index.html` 裡的 site-config JSON，加上傳統 script `js/site-config.js`（在 module `js/main.js` 前面載入）。
   - `js/route.js`（`?view=`）。
@@ -593,7 +593,7 @@ Google 把台灣各系統歸成哪種車種沒有文件，所以要用公開地�
 | Neon | 資料庫 | 專案 `way-for-fun`，AWS Singapore，Postgres 18，用 -pooler 連線字串 |
 | Anthropic | 離線分類 | `ant auth login`，或獨立 workspace 加花費上限再建金鑰；金鑰只放本機 |
 | Render | router-backend | 先部署程式，再加 `WAY_FOR_FUN__` 開頭的環境變數 |
-| Cloudflare | 前端 | Worker `way-for-fun` |
+| GitHub Pages | 前端 | organization `way-for-fun` 的 repo `way-for-fun-web` |
 | cron-job.org | 保活 | 每 10 分鐘打一次 router-backend 的 `/health` |
 
 ---

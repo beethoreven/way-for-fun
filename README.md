@@ -8,7 +8,7 @@
 
 | 子系統 | Repo | 部署/產出 |
 |---|---|---|
-| `way-for-fun-web` | [beethoreven/way-for-fun-web](https://github.com/beethoreven/way-for-fun-web) | 前端，Cloudflare Workers（靜態資產） |
+| `way-for-fun-web` | [way-for-fun/way-for-fun-web](https://github.com/way-for-fun/way-for-fun-web) | 前端，GitHub Pages |
 | `router-backend` | [beethoreven/router-backend](https://github.com/beethoreven/router-backend) | 後端，Render；這個專案的部分在 `apps/way_for_fun`，網址前綴 `/way-for-fun` |
 
 ### 使用方式
@@ -36,7 +36,7 @@ git commit -m "Update way-for-fun-web submodule pointer"
 
 ### 上線 SOP
 
-前端和後端互相引用對方的網址，所以照下面的順序做：前端網址要填進後端的 `WAY_FOR_FUN__ALLOWED_ORIGINS` 和 Google 瀏覽器金鑰的網站限制；後端網址要寫在前端的 `index.html` 和 `_headers`。少一條，網站就會「連不上伺服器」或地圖顯示金鑰錯誤。
+前端和後端互相引用對方的網址，所以照下面的順序做：前端網址要填進後端的 `WAY_FOR_FUN__ALLOWED_ORIGINS` 和 Google 瀏覽器金鑰的網站限制；後端網址要寫在前端 `index.html` 的設定和 CSP。少一條，網站就會「連不上伺服器」或地圖顯示金鑰錯誤。
 
 #### 1. Google Cloud：專案、API 與兩把金鑰
 
@@ -48,7 +48,7 @@ git commit -m "Update way-for-fun-web submodule pointer"
    - Maps Embed API：https://console.cloud.google.com/apis/library/maps-embed-backend.googleapis.com
 4. 到 https://console.cloud.google.com/apis/credentials 按「建立憑證」→「API 金鑰」，建兩把：
    - **伺服器金鑰**：「API 限制」選「限制金鑰」，只勾 Places API (New)、Routes API。這把只放在後端的環境變數。
-   - **瀏覽器金鑰**：「應用程式限制」選「網站」，加入 `https://way-for-fun.<你的帳號子網域>.workers.dev/*` 和 `http://localhost:5173/*`；「API 限制」只勾 Maps Embed API。
+   - **瀏覽器金鑰**：「應用程式限制」選「網站」，加入 `https://way-for-fun.github.io/*` 和 `http://localhost:5173/*`（只寫到網域：瀏覽器送給 Google 的來源只有網域，不含 `/way-for-fun-web/` 這段路徑）；「API 限制」只勾 Maps Embed API。
 
 #### 2. Neon：資料庫
 
@@ -64,7 +64,7 @@ git commit -m "Update way-for-fun-web submodule pointer"
    |---|---|
    | `WAY_FOR_FUN__DATABASE_URL` | 第 2 步的 Neon 連線字串 |
    | `WAY_FOR_FUN__GOOGLE_MAPS_API_KEY` | 第 1 步的伺服器金鑰 |
-   | `WAY_FOR_FUN__ALLOWED_ORIGINS` | `https://way-for-fun.<你的帳號子網域>.workers.dev` |
+   | `WAY_FOR_FUN__ALLOWED_ORIGINS` | `https://way-for-fun.github.io`（只寫來源，不加路徑和結尾的 `/`） |
 
    按「Save Changes」，Render 會自動重新部署。
 3. 確認：打開 https://router-backend-3hl2.onrender.com/way-for-fun/ready ，回應的 `missing` 是空的。
@@ -72,8 +72,8 @@ git commit -m "Update way-for-fun-web submodule pointer"
 #### 4. 前端：way-for-fun-web
 
 1. 把第 1 步的瀏覽器金鑰填進 `way-for-fun-web/index.html` 的 `__WAY_FOR_FUN_MAPS_EMBED_KEY__`。
-2. 照 way-for-fun-web README 的 Part B 部署（`npx wrangler deploy`）。
-3. 確認 `_headers` 的 `connect-src` 有後端主機 `https://router-backend-3hl2.onrender.com`。
+2. 照 way-for-fun-web README 的 Part B 開啟 GitHub Pages；之後 push 到 main 就會發布。
+3. 確認 `index.html` 開頭 CSP 的 `connect-src` 有後端主機 `https://router-backend-3hl2.onrender.com`。
 
 #### 5. 上線後確認
 
@@ -90,7 +90,7 @@ way-for-fun (寶寶走走): enter a baby's age and a starting point to get outin
 
 | Subsystem | Repo | Deployment/Output |
 |---|---|---|
-| `way-for-fun-web` | [beethoreven/way-for-fun-web](https://github.com/beethoreven/way-for-fun-web) | Frontend, Cloudflare Workers (static assets) |
+| `way-for-fun-web` | [way-for-fun/way-for-fun-web](https://github.com/way-for-fun/way-for-fun-web) | Frontend, GitHub Pages |
 | `router-backend` | [beethoreven/router-backend](https://github.com/beethoreven/router-backend) | Backend, Render; this project's part is `apps/way_for_fun`, URL prefix `/way-for-fun` |
 
 ### Usage
@@ -118,7 +118,7 @@ The final `git add` and `git commit` are required: the meta repo records which c
 
 ### Setup Guide
 
-The frontend and backend reference each other's URLs, so follow this order: the frontend URL goes into the backend's `WAY_FOR_FUN__ALLOWED_ORIGINS` and the website restriction of the Google browser key; the backend URL lives in the frontend's `index.html` and `_headers`. Miss one and the site cannot reach the server, or the map shows a key error.
+The frontend and backend reference each other's URLs, so follow this order: the frontend URL goes into the backend's `WAY_FOR_FUN__ALLOWED_ORIGINS` and the website restriction of the Google browser key; the backend URL lives in the settings and CSP of the frontend's `index.html`. Miss one and the site cannot reach the server, or the map shows a key error.
 
 #### 1. Google Cloud: Project, APIs and Two Keys
 
@@ -130,7 +130,7 @@ The frontend and backend reference each other's URLs, so follow this order: the 
    - Maps Embed API: https://console.cloud.google.com/apis/library/maps-embed-backend.googleapis.com
 4. At https://console.cloud.google.com/apis/credentials choose "Create credentials" → "API key" and create two keys:
    - **Server key**: under "API restrictions" choose "Restrict key" and tick only Places API (New) and Routes API. This key lives only in backend environment variables.
-   - **Browser key**: under "Application restrictions" choose "Websites" and add `https://way-for-fun.<your account subdomain>.workers.dev/*` and `http://localhost:5173/*`; under "API restrictions" tick only Maps Embed API.
+   - **Browser key**: under "Application restrictions" choose "Websites" and add `https://way-for-fun.github.io/*` and `http://localhost:5173/*` (domain only: the referrer the browser sends to Google carries only the origin, not the `/way-for-fun-web/` path); under "API restrictions" tick only Maps Embed API.
 
 #### 2. Neon: Database
 
@@ -146,7 +146,7 @@ The frontend and backend reference each other's URLs, so follow this order: the 
    |---|---|
    | `WAY_FOR_FUN__DATABASE_URL` | the Neon connection string from step 2 |
    | `WAY_FOR_FUN__GOOGLE_MAPS_API_KEY` | the server key from step 1 |
-   | `WAY_FOR_FUN__ALLOWED_ORIGINS` | `https://way-for-fun.<your account subdomain>.workers.dev` |
+   | `WAY_FOR_FUN__ALLOWED_ORIGINS` | `https://way-for-fun.github.io` (origin only, no path or trailing `/`) |
 
    Press "Save Changes"; Render redeploys automatically.
 3. Verify: open https://router-backend-3hl2.onrender.com/way-for-fun/ready ; `missing` in the response is empty.
@@ -154,8 +154,8 @@ The frontend and backend reference each other's URLs, so follow this order: the 
 #### 4. Frontend: way-for-fun-web
 
 1. Put the browser key from step 1 into `__WAY_FOR_FUN_MAPS_EMBED_KEY__` in `way-for-fun-web/index.html`.
-2. Deploy as in Part B of the way-for-fun-web README (`npx wrangler deploy`).
-3. Check that `connect-src` in `_headers` contains the backend host `https://router-backend-3hl2.onrender.com`.
+2. Turn on GitHub Pages as in Part B of the way-for-fun-web README; after that, pushing to main publishes.
+3. Check that `connect-src` in the CSP at the top of `index.html` contains the backend host `https://router-backend-3hl2.onrender.com`.
 
 #### 5. Post-Launch Checks
 
