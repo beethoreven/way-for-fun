@@ -486,7 +486,7 @@ import_runs(id, source, started_at, finished_at, rows_in, rows_upserted, rows_de
 | 選項 | 允許的 `vehicle.type` |
 |---|---|
 | 捷運 | SUBWAY、METRO_RAIL、MONORAIL、TRAM、LIGHT_RAIL（輕軌）。GONDOLA_LIFT、CABLE_CAR 只有在業者是臺北捷運時才接受（貓空纜車）。HEAVY_RAIL、COMMUTER_TRAIN、RAIL 只有在業者是捷運公司時才接受（機場捷運可能被歸在這裡） |
-| 公車 | BUS、TROLLEYBUS。INTERCITY_BUS 淘汰 |
+| 公車 | BUS、TROLLEYBUS。INTERCITY_BUS 淘汰；BUS 的路線編號開頭是四位數字（8 開頭除外）時當成公路／國道客運淘汰 |
 | 一律淘汰 | 台鐵、高鐵（HIGH_SPEED_TRAIN、LONG_DISTANCE_TRAIN，以及業者不是捷運公司的 HEAVY_RAIL、COMMUTER_TRAIN、RAIL）、INTERCITY_BUS、FERRY、FUNICULAR、SHARE_TAXI、OTHER、TRANSIT_VEHICLE_TYPE_UNSPECIFIED |
 
 - **請求時的偏好**：只勾捷運時，`allowedTravelModes` 先用 `[SUBWAY, LIGHT_RAIL]`。如果機場捷運被歸成火車類，找不到路線時再用 `[RAIL]` 查一次，回來的結果照樣用上表檢查（台鐵會被淘汰）。
@@ -494,7 +494,15 @@ import_runs(id, source, started_at, finished_at, rows_in, rows_upserted, rows_de
   - 分得出來，就加一條「依業者或路線」的排除規則，寫成測試。
   - 分不出來，就在時間表上標「可能包含客運路線」，v1.1 再用 TDX 的市區公車和公路客運路線清單精確判斷。
 
-Google 把台灣各系統歸成哪種車種沒有文件，所以要用公開地標實測校準：
+**實測結果（2026-12-11，寫成 `tests/way_for_fun/test_modes.py`）：**
+
+- 台北、新北（環狀線）、桃園機場、台中、高雄的捷運都是 SUBWAY，機場捷運也是，不是火車類；淡海輕軌、高雄輕軌是 TRAM。
+- 台鐵是 LONG_DISTANCE_TRAIN，高鐵是 HIGH_SPEED_TRAIN，都淘汰。
+- 公路客運、國道客運也標成 BUS，沒有 INTERCITY_BUS，例如 1819 臺北-桃園機場、2011 台北-新竹、7500F 台北-台南、6670H 臺中-埔里、9117A 高雄-枋寮。這些路線編號都是四位數，所以用「路線編號開頭是四位數字」排除。
+- 例外：高雄的市區公車有 8xxx（例如 8010 旗山北站-鳳山），8 開頭的照市區公車算；同樣 8 開頭的南部公路客運因此分不出來，列為已知限制。
+- 貓空纜車、安坑輕軌在 Google 查不到搭乘路線。規則先留著。
+
+實測用的起訖點（都是公開地標）：
 
 - 台北車站→動物園（文湖線）
 - 板橋→新北產業園區（環狀線）
