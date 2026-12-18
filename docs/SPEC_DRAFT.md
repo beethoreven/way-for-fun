@@ -281,10 +281,10 @@ import_runs(id, source, started_at, finished_at, rows_in, rows_upserted, rows_de
 | `POST /api/recommend` | 見 1.2 | Nearby Search、Text Search、Route Matrix、Compute Routes | 40 |
 | `POST /api/plan` | 見 1.3；`pin` 欄位用來重算存下來的行程 | Place Details Enterprise、Route Matrix、Compute Routes | 40 |
 
-- **每分鐘上限**（Flask-Limiter，全站共用一個 key）：推薦和排行程各 6 次、地址建議 60 次。
+- **每分鐘上限**（自己寫的 `ip_limit.py`，不用 Flask-Limiter）：全站共用的上限是推薦和排行程各 6 次、地址建議 60 次、地址轉座標 20 次；每個 IP 的上限一定比全站低（推薦、排行程各 4 次）。今天份額已經用完的 IP 不占全站的名額。
 - OPTIONS 請求直接回 204，不計入任何上限。
 - **輸入檢查**：座標必須在台灣範圍內、最多 6 個地點、年齡 0–83 個月、日期在今天到今天加 99 天之間、字串有長度上限、請求內容不超過 16 KB。
-- **錯誤代碼**：`bad_request`、`not_configured`、`quota_exceeded`（今天的次數用完）、`rate_limited`、`google_unavailable`、`data_unavailable`（快取還沒載入好）。「規劃不出來」不是錯誤，回 200 加 `status:"infeasible"`。
+- **錯誤代碼**：`bad_request`、`not_configured`、`quota_exceeded`（今天的次數用完）、`rate_limited`、`google_unavailable`、`data_unavailable`（快取還沒載入好）、`busy`（同時在排的行程或在等 Google 的請求太多）。「規劃不出來」不是錯誤，回 200 加 `status:"infeasible"`。
 
 ### 2.6 外部服務、用量與費用
 
