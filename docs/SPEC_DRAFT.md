@@ -284,7 +284,7 @@ import_runs(id, source, started_at, finished_at, rows_in, rows_upserted, rows_de
 - **每分鐘上限**（自己寫的 `ip_limit.py`，不用 Flask-Limiter）：全站共用的上限是推薦和排行程各 6 次、地址建議 60 次、地址轉座標 20 次；每個 IP 的上限一定比全站低（推薦、排行程各 4 次）。今天份額已經用完的 IP 不占全站的名額。
 - OPTIONS 請求直接回 204，不計入任何上限。
 - **輸入檢查**：座標必須在台灣範圍內、最多 6 個地點、年齡 0–83 個月、日期在今天到今天加 99 天之間、字串有長度上限、請求內容不超過 16 KB。
-- **錯誤代碼**：`bad_request`、`not_configured`、`quota_exceeded`（今天的次數用完）、`rate_limited`、`google_unavailable`、`data_unavailable`（快取還沒載入好）、`busy`（同時在排的行程或在等 Google 的請求太多）。「規劃不出來」不是錯誤，回 200 加 `status:"infeasible"`。
+- **錯誤代碼**：`bad_request`、`not_configured`、`quota_exceeded`（今天的次數用完）、`rate_limited`、`google_unavailable`、`data_unavailable`（快取還沒載入好）、`busy`（同時在排的行程或在等 Google 的請求太多）、`monthly_limit`（這個月的免費額度用完了）。「規劃不出來」不是錯誤，回 200 加 `status:"infeasible"`。
 
 ### 2.6 外部服務、用量與費用
 
@@ -307,7 +307,12 @@ import_runs(id, source, started_at, finished_at, rows_in, rows_upserted, rows_de
 | 政府開放資料 | 地點、假日 | — | 免費（要標示出處） | — |
 
 - 帳單帳戶下還有其他專案在用 Google Maps 時，免費額度會共用。
-- **硬上限只有 Google 的每日配額**。預算功能只會寄警示。所以兩邊都設：每日配額設成家用量的 3–5 倍；預算設 US$1 警示。
+- **目標是每個月 $0**（使用者的決定）。實際用量是一個月出門 1–2 天、每天最多 20 次，全部在免費額度內。
+- Google 的配額只有每天和每分鐘，沒有每個月；預算只會寄警示，支出上限也不支援 Google Maps。所以分三層：
+  1. **後端的每月上限**（`google_budget.py`）：每個計費項目一個月最多用到免費額度的 90%，依 Google 的帳單月份（太平洋時間）計算，數字存在資料庫的 `google_usage`。經過本站的請求一個月不會超過免費額度；用完回 `monthly_limit`，下個月 1 日恢復。讀不到這個月用了多少時不呼叫 Google。
+  2. **Google Cloud 的每日配額**：設成剛好夠一天 20 次，擋金鑰外流。
+  3. **後端金鑰限定 Render 的對外 IP**：金鑰外流也不能拿到別的地方用。
+- 預算設 US$1 警示，提早發現上面三層都沒擋住的情況。
 
 ### 2.7 Google 條款帶來的限制（決定了架構）
 
