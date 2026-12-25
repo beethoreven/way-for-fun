@@ -10,7 +10,7 @@
 1. **推薦**：輸入寶寶年齡（單位可選「月」或「歲」）和出發地，推薦交通時間合計 4 小時內可以來回、適合這個年齡的出遊地點。
 2. **排行程**：從推薦裡挑幾個地點，**只用使用者勾選的交通方式**（開車、公車、捷運、走路，可複選），排出最好的交通方式，以及從出門到回家的時間表。排不出來時，清楚說「排不出來」並說明原因，不偷偷改用別的交通方式。
 
-網站只給自己家人用，這一版不做登入。後端放進既有的 router-backend，前端照 boo-king-king 的結構（meta repo 底下掛 submodule）。
+網站只給自己家人用。沒有帳號，用一組家人通行碼擋外人（第 7 節）。後端放進既有的 router-backend，前端照 boo-king-king 的結構（meta repo 底下掛 submodule）。
 
 ---
 
@@ -22,7 +22,7 @@
 |---|---|
 | 名稱 | 英文全名 **way-for-fun**，中文「寶寶走走」 |
 | 使用者 | 只有自己家人，所以後端放進 router-backend |
-| 登入 | 這一版不做 |
+| 登入 | 不做帳號。2026-12-25 起加一組家人通行碼，會花每月額度的 API 都要帶 |
 | 交通方式 | 開車、公車、捷運、走路四種，可以任意複選。不加火車 |
 | 開車加其他方式 | 每一段挑最好的方式；記住車停在哪裡，排「回去開車」的那一段，最後一定把車開回家 |
 | 規劃不出來 | 直接說規劃不出來，不自動換交通方式 |
@@ -163,7 +163,7 @@
 
 ### 1.8 這一版不做
 
-天氣；登入、分享、跨裝置同步；火車、高鐵、渡輪、計程車、單車；活動（例如寶寶專場）；代為預約；哺乳室、公廁圖層（v1.1）；OSM；抓官網內容；推播；多日行程；票價；使用者操作時呼叫 LLM；多標記的互動地圖；高海拔警示；腸病毒流行期加權；早產矯正年齡；身高欄位。
+天氣；帳號登入、分享、跨裝置同步；火車、高鐵、渡輪、計程車、單車；活動（例如寶寶專場）；代為預約；哺乳室、公廁圖層（v1.1）；OSM；抓官網內容；推播；多日行程；票價；使用者操作時呼叫 LLM；多標記的互動地圖；高海拔警示；腸病毒流行期加權；早產矯正年齡；身高欄位。
 
 ---
 
@@ -193,6 +193,7 @@ way-for-fun/                         meta repo（github.com/beethoreven/way-for-
 - **site-config 欄位**：`__WAY_FOR_FUN_SITE_NAME__`、`__WAY_FOR_FUN_API_HOST__`（只寫主機；本機預設 `http://localhost:5010/way-for-fun`）、`__WAY_FOR_FUN_MAPS_EMBED_KEY__`（瀏覽器金鑰，限定 referrer，只開 Maps Embed）。
 - **模組**：
   - `js/store.js`：讀寫 localStorage，含版本轉換。
+  - `js/family-key.js`、`js/family-gate.js`：從連結（`#key=`）記住家人通行碼；還沒有、或後端說不對時，在每個畫面最上面請使用者貼連結。
   - `js/age.js`：月與歲的換算和檢查。
   - `js/origin.js`：家、定位、地址三種出發地。
   - `js/views/home.js`、`recommend.js`、`plan.js`、`saved.js`、`sources.js`（資料來源與授權頁）。
@@ -272,6 +273,8 @@ import_runs(id, source, started_at, finished_at, rows_in, rows_upserted, rows_de
 
 ### 2.5 API（前綴 `/way-for-fun`）
 
+除了 `GET /ready` 和 `GET /api/meta`，都要帶 `Authorization: Bearer <家人通行碼>`；沒帶或不對回 401 `family_only`，不扣任何次數。
+
 | 方法與路徑 | 用途 | 呼叫的 Google | 每日上限（全站共用） |
 |---|---|---|---|
 | `GET /ready` | 列出缺哪些設定 | 無 | — |
@@ -284,7 +287,7 @@ import_runs(id, source, started_at, finished_at, rows_in, rows_upserted, rows_de
 - **每分鐘上限**（自己寫的 `ip_limit.py`，不用 Flask-Limiter）：全站共用的上限是推薦和排行程各 6 次、地址建議 60 次、地址轉座標 20 次；每個 IP 的上限一定比全站低（推薦、排行程各 4 次）。今天份額已經用完的 IP 不占全站的名額。
 - OPTIONS 請求直接回 204，不計入任何上限。
 - **輸入檢查**：座標必須在台灣範圍內、最多 6 個地點、年齡 0–83 個月、日期在今天到今天加 99 天之間、字串有長度上限、請求內容不超過 16 KB。
-- **錯誤代碼**：`bad_request`、`not_configured`、`quota_exceeded`（今天的次數用完）、`rate_limited`、`google_unavailable`、`data_unavailable`（快取還沒載入好）、`busy`（同時在排的行程或在等 Google 的請求太多）、`monthly_limit`（這個月的免費額度用完了）。「規劃不出來」不是錯誤，回 200 加 `status:"infeasible"`。
+- **錯誤代碼**：`bad_request`、`family_only`（沒帶或帶錯通行碼）、`not_configured`、`quota_exceeded`（今天的次數用完）、`rate_limited`、`google_unavailable`、`data_unavailable`（快取還沒載入好）、`busy`（同時在排的行程或在等 Google 的請求太多）、`monthly_limit`（這個月的免費額度用完了）。「規劃不出來」不是錯誤，回 200 加 `status:"infeasible"`。
 
 ### 2.6 外部服務、用量與費用
 
@@ -581,15 +584,16 @@ import_runs(id, source, started_at, finished_at, rows_in, rows_upserted, rows_de
 
 ---
 
-## 7. 防濫用、安全與隱私（沒有登入的前提下）
+## 7. 防濫用、安全與隱私（沒有帳號的前提下）
 
 | 風險 | 對策 |
 |---|---|
+| 外人用掉共用的額度（Google 每月免費額度、資料庫時數、整個服務共用的 CPU） | 除了 `/ready` 和 `/api/meta`，每支 API 都要帶家人通行碼（後端的 `WAY_FOR_FUN__FAMILY_KEY`，至少 32 個字元的亂數）。沒帶的在扣次數、呼叫 Google、連資料庫之前就擋下；新增的端點預設也要帶。後端沒設通行碼時整個 App 回 503，不會變成人人可用。通行碼外流時換掉它，舊的立刻失效 |
 | 有人知道網址就一直打 API | CORS 只收精確的來源；每個 IP 有每分鐘上限，一直超過的封鎖 10 分鐘；每個昂貴的端點都有全站共用的每日上限和每分鐘上限（每分鐘上限只算輸入正確的請求）；Google 的每日配額是硬上限；預算 US$1 警示 |
 | 伺服器端的 Google 金鑰外洩 | 金鑰只放在 Render 的環境變數，只開 Places API (New) 和 Routes API；最壞的情況是被用到每日配額上限，金額有上限 |
 | 前端的 Embed 金鑰被看到 | 本來就會被看到。限定 referrer（正式網址和 localhost:5173），而且只開 Maps Embed，Embed 本身免費 |
 | LLM 被濫用或被注入 | 使用者操作時不呼叫 LLM。離線分類的輸入是政府資料，輸出受 schema 和 enum 限制，只影響那一筆地點的分類 |
-| 每日上限被惡意用完 | 每個 IP 最多用掉每日上限的一半，一個人用不完；換很多 IP 的話那天網站不能用，隔天恢復，不會多花錢。家用網站可以接受 |
+| 每日或每月上限用完 | 外人用不到（見第一列）。家人自己用完每日上限，隔天恢復；用完每月上限，下個月 1 日恢復，不會多花錢 |
 | 個資 | 後端不存使用者輸入；IP 只在記憶體裡當限流的鍵，不保存、不寫 log；log 不印座標，只記例外的型別；家只存在瀏覽器 |
 | 共用 router 的爆炸半徑 | 執行期不加新套件；所有對外連線都設逾時、請求有總期限（共用 16 條執行緒）；`create_app` 不連網路 |
 
@@ -605,7 +609,7 @@ import_runs(id, source, started_at, finished_at, rows_in, rows_upserted, rows_de
 | Google Cloud | Places API (New)、Routes API、Maps Embed API | 專案 `way-for-fun`；伺服器金鑰只開 Places、Routes；瀏覽器金鑰限定網址、只開 Maps Embed；每日配額；預算 US$1 警示 |
 | Neon | 資料庫 | 專案 `way-for-fun`，AWS Singapore，Postgres 18，用 -pooler 連線字串 |
 | Anthropic | 離線分類 | `ant auth login`，或獨立 workspace 加花費上限再建金鑰；金鑰只放本機 |
-| Render | router-backend | 先部署程式，再加 `WAY_FOR_FUN__` 開頭的環境變數 |
+| Render | router-backend | 先部署程式，再加 `WAY_FOR_FUN__` 開頭的環境變數，包含家人通行碼 `WAY_FOR_FUN__FAMILY_KEY` |
 | GitHub Pages | 前端 | organization `way-for-fun` 的 repo `way-for-fun-web` |
 | cron-job.org | 保活 | 每 10 分鐘打一次 router-backend 的 `/health` |
 
@@ -620,11 +624,12 @@ import_runs(id, source, started_at, finished_at, rows_in, rows_upserted, rows_de
   - 大眾運輸車種檢查：用 fixture 回應，各種混搭情況。
   - 排行程：只開車、只搭大眾運輸；開車＋走路，要回去取車；車留在外面時，最後一定會開回家；隨機產生的小案例裡，絕不出現沒勾的交通方式；每一種不可行的原因代碼都有測試，含建議拿掉的地點；效能測試。
   - 每日與每分鐘上限，含 OPTIONS 不計入。
+  - 家人通行碼：沒帶、帶錯的在扣次數之前就擋下；沒列為開放的端點都要帶；沒設或太短時整個 App 回 503。
   - not_configured。
   - 資料庫 schema。
   - 匯入器（用 fixture）。
   - LLM wire 測試與引文驗證。
-- **前端測試**（`node --test`）：年齡換算、store 的版本轉換、site-config 與 CSP 的主機比對、dev 參數。
+- **前端測試**（`node --test`）：家人通行碼的讀取與保存、年齡換算、store 的版本轉換、site-config 與 CSP 的主機比對、dev 參數。
 - **本機端到端**：router 開在 5010、web 開在 5173：從公開地標推薦；選 3 個地點，每種交通方式組合都排一次；刻意做一個排不出來的情況，確認原因和建議；存行程後關掉再開，重新計算；手機尺寸。
 - **上線後**：`/health`、`/ready`、`/way-for-fun/ready`；正式網址的推薦和排行程；手機實測（定位、加到主畫面、關掉再開，資料還在）；檢查 Google Cloud 的用量與帳單。
 

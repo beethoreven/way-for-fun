@@ -65,8 +65,9 @@ git commit -m "Update way-for-fun-web submodule pointer"
    | `WAY_FOR_FUN__DATABASE_URL` | 第 2 步的 Neon 連線字串 |
    | `WAY_FOR_FUN__GOOGLE_MAPS_API_KEY` | 第 1 步的伺服器金鑰 |
    | `WAY_FOR_FUN__ALLOWED_ORIGINS` | `https://way-for-fun.github.io`（只寫來源，不加路徑和結尾的 `/`） |
+   | `WAY_FOR_FUN__FAMILY_KEY` | 家人通行碼：至少 32 個字元的亂數（英文字母、數字、`-`、`_`），不要加引號 |
 
-   按「Save Changes」，Render 會自動重新部署。
+   按「Save Changes」，Render 會自動重新部署。要換掉通行碼時改這個變數，舊的連結立刻失效。
 3. 確認：打開 https://router-backend-3hl2.onrender.com/way-for-fun/ready ，回應的 `missing` 是空的。
 
 #### 4. 前端：way-for-fun-web
@@ -77,7 +78,7 @@ git commit -m "Update way-for-fun-web submodule pointer"
 
 #### 5. 上線後確認
 
-- 用手機打開前端網址，輸入年齡和出發地，推薦清單出現。
+- 用手機打開 `https://way-for-fun.github.io/way-for-fun-web/#key=<通行碼>`，輸入年齡和出發地，推薦清單出現。每台裝置都要用這個連結打開一次；加到主畫面之後，在那裡把連結再貼一次。
 - 選兩三個地點排一次行程，時間表出現；存起來，關掉瀏覽器再打開，存好的行程還在，打開會重新計算。
 
 ---
@@ -147,8 +148,9 @@ The frontend and backend reference each other's URLs, so follow this order: the 
    | `WAY_FOR_FUN__DATABASE_URL` | the Neon connection string from step 2 |
    | `WAY_FOR_FUN__GOOGLE_MAPS_API_KEY` | the server key from step 1 |
    | `WAY_FOR_FUN__ALLOWED_ORIGINS` | `https://way-for-fun.github.io` (origin only, no path or trailing `/`) |
+   | `WAY_FOR_FUN__FAMILY_KEY` | the family key: at least 32 random characters (letters, digits, `-`, `_`), without quotes |
 
-   Press "Save Changes"; Render redeploys automatically.
+   Press "Save Changes"; Render redeploys automatically. To replace the key, change this variable; old links stop working at once.
 3. Verify: open https://router-backend-3hl2.onrender.com/way-for-fun/ready ; `missing` in the response is empty.
 
 #### 4. Frontend: way-for-fun-web
@@ -159,5 +161,5 @@ The frontend and backend reference each other's URLs, so follow this order: the 
 
 #### 5. Post-Launch Checks
 
-- On a phone, open the frontend URL, enter an age and a starting point; the recommendation list appears.
+- On a phone, open `https://way-for-fun.github.io/way-for-fun-web/#key=<key>`, enter an age and a starting point; the recommendation list appears. Open this link once on every device; after adding the site to the Home Screen, paste the link there once more.
 - Pick two or three places and plan a day; the timetable appears. Save it, close the browser and reopen: the saved plan is still there and is recomputed when opened.
